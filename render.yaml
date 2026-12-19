@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: catscan-ai
+    runtime: python
+    plan: standard
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    disk:
+      name: catscan-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DATABASE_PATH
+        value: /var/data/cat_detection.db
+      - key: MODELS_DIR
+        value: /var/data/models
+      - key: YOLO_MODEL_PATH
+        value: /var/data/models/yolo26n.pt
+      - key: RESULTS_DIR
+        value: /var/data/results
+      - key: UPLOADS_DIR
+        value: /tmp/cat-detection-uploads
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "10"
+      - key: CONFIDENCE_THRESHOLD
+        value: "0.25"

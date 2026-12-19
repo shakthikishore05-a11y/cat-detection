@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Upload an image and use YOLO26n to identify cats and visualize detections.">
+  <title>CatScan AI — Cat Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="CatScan AI home">
+        <span class="brand-mark" aria-hidden="true">⌁</span>
+        <span>CatScan<span class="brand-ai"> AI</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#home">Home</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#history">Detection history</a>
+      </nav>
+      <a class="nav-cta" href="#analyze">Try it now <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> COMPUTER VISION, MADE SIMPLE</div>
+          <h1>Every cat,<br><span class="gradient-text">in the picture.</span></h1>
+          <p>Upload an image and let artificial intelligence find the cats. Get clear results, confidence scores, and a visual map of every detection.</p>
+          <a class="button button-primary hero-button" href="#analyze">Analyze an image <span aria-hidden="true">→</span></a>
+          <div class="hero-proof"><span class="proof-icon">✦</span> Powered by YOLO26n <span class="proof-divider"></span> Originals aren't retained</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="art-card art-card-back"></div>
+          <div class="art-card main-art-card">
+            <div class="art-topline"><span>MODEL PREVIEW</span><span class="live-indicator"></span></div>
+            <div class="cat-silhouette">
+              <svg viewBox="0 0 220 230" role="img" aria-label="">
+                <defs><linearGradient id="fur" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a88aff"/><stop offset="1" stop-color="#6781ff"/></linearGradient></defs>
+                <path fill="url(#fur)" d="M37 91 29 24l57 42a78 78 0 0 1 50 0l56-42-9 68c12 16 19 35 19 57 0 47-38 72-83 72s-83-25-83-72c0-22 8-42 21-58Z"/>
+                <path fill="#fff" d="M70 127c13-14 28-14 41 0-13 18-28 18-41 0Zm54 0c13-14 28-14 41 0-13 18-28 18-41 0Z"/>
+                <circle cx="92" cy="127" r="6" fill="#242a43"/><circle cx="145" cy="127" r="6" fill="#242a43"/>
+                <path fill="#f3a5bb" d="m105 151 13-7 13 7-13 12Z"/>
+                <path d="M118 163c-5 8-13 9-20 4m20-4c5 8 13 9 20 4" fill="none" stroke="#573f73" stroke-linecap="round" stroke-width="3"/>
+                <path d="M72 153 24 146m50 17-44 12m119-22 48-7m-50 17 45 12" fill="none" stroke="#ddd3ff" stroke-linecap="round" stroke-width="3"/>
+              </svg>
+            </div>
+            <div class="art-detection-box"><span>COCO CAT · 15</span><strong>EXAMPLE</strong></div>
+            <div class="art-card-footer"><span>Illustrative scan overlay</span><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+          </div>
+          <div class="floating-score"><span>✦</span><div><strong>YOLO26n</strong><small>pretrained model</small></div></div>
+          <div class="sparkle sparkle-one">✦</div><div class="sparkle sparkle-two">✧</div>
+        </div>
+      </section>
+
+      <section class="workspace" id="analyze">
+        <div class="section-heading">
+          <div><div class="eyebrow">YOUR DETECTION WORKSPACE</div><h2>Let’s find some cats.</h2></div>
+          <span class="secure-note"><span>⌑</span> Images processed securely</span>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="panel upload-panel" aria-labelledby="upload-title">
+            <div class="panel-heading"><div><span class="step-number">01</span><h3 id="upload-title">Upload an image</h3></div><span class="format-tag">JPG · PNG · up to 10 MB</span></div>
+            <input id="file-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+            <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Choose or drop an image to upload">
+              <div class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <h4>Drop your image here</h4>
+              <p>or <button class="text-button" id="browse-button" type="button">browse files</button> from your device</p>
+              <span class="drop-hint">A clear, well-lit image works best</span>
+            </div>
+            <div class="selected-file hidden" id="selected-file">
+              <img id="preview-image" alt="Selected image preview">
+              <div class="selected-meta"><strong id="file-name"></strong><span id="file-size"></span></div>
+              <button class="icon-button" id="remove-button" type="button" aria-label="Remove selected image" title="Remove image">×</button>
+            </div>
+            <div class="upload-actions">
+              <label class="threshold-control" for="confidence-threshold">Confidence <strong id="threshold-value">25%</strong><input id="confidence-threshold" type="range" min="5" max="95" value="25" step="5"></label>
+              <button class="button button-primary analyze-button" id="analyze-button" type="button" disabled><span class="button-label">Analyze image</span><span class="button-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="panel result-panel" aria-labelledby="result-title">
+            <div class="panel-heading"><div><span class="step-number step-purple">02</span><h3 id="result-title">Detection results</h3></div><span class="result-pill idle" id="result-pill"><span></span> Waiting for image</span></div>
+            <div class="empty-result" id="empty-result">
+              <div class="empty-illustration"><span class="empty-sun"></span><span class="empty-hill hill-one"></span><span class="empty-hill hill-two"></span><span class="empty-cat">⌃</span></div>
+              <h4>Your results will appear here</h4>
+              <p>Upload a photo and run an analysis to see the detections.</p>
+            </div>
+            <div class="result-content hidden" id="result-content">
+              <div class="result-summary"><div class="result-icon" id="result-icon">✓</div><div><h4 id="result-status">Cat detected</h4><p id="result-message"></p></div></div>
+              <div class="metric-row">
+                <div class="metric-card"><span>CATS FOUND</span><strong id="cat-count">0</strong></div>
+                <div class="metric-card"><span>TOP CONFIDENCE</span><strong id="top-confidence">—</strong></div>
+                <div class="metric-card"><span>ANALYSIS TIME</span><strong id="analysis-time">—</strong></div>
+              </div>
+              <div class="confidence-list" id="confidence-list"></div>
+              <p class="limitation-note" id="limitation-note">A model can miss cats that are very small, obscured, or difficult to see. “No cat detected” is not proof of absence.</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel comparison-panel hidden" id="comparison-panel" aria-labelledby="comparison-title">
+          <div class="panel-heading"><div><span class="step-number step-purple">03</span><h3 id="comparison-title">Image comparison</h3></div><span class="comparison-caption">Original <span>→</span> Detection</span></div>
+          <div class="comparison-grid">
+            <figure class="image-frame"><figcaption>ORIGINAL IMAGE</figcaption><img id="original-result-image" alt="Original uploaded image"></figure>
+            <figure class="image-frame"><figcaption>YOLO26N DETECTION</figcaption><img id="processed-result-image" alt="Image annotated with cat detections"></figure>
+          </div>
+        </section>
+      </section>
+
+      <section class="history-section" id="history">
+        <div class="section-heading history-heading"><div><div class="eyebrow">YOUR RECENT ACTIVITY</div><h2>Detection history</h2></div><button class="text-button refresh-button" id="refresh-history" type="button">Refresh <span aria-hidden="true">↻</span></button></div>
+        <div class="history-panel">
+          <div class="history-table-wrap">
+            <table><thead><tr><th>IMAGE</th><th>RESULT</th><th>CATS</th><th>DATE &amp; TIME</th><th></th></tr></thead><tbody id="history-body"><tr class="history-empty"><td colspan="5"><span class="history-empty-icon">◷</span><strong>No detections yet</strong><span>Images you analyze will show up here.</span></td></tr></tbody></table>
+          </div>
+          <p class="history-error hidden" id="history-error" role="status"></p>
+        </div>
+      </section>
+
+      <section class="about-strip" id="about">
+        <div class="about-mark">✦</div><div><strong>Built for curious cat people.</strong><p>CatScan uses the pretrained YOLO26n object detection model. It looks for the COCO “cat” class only; other objects are ignored.</p></div><span class="about-model">YOLO26n <i></i> COCO class 15</span>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">⌁</span><span>CatScan<span class="brand-ai"> AI</span></span></a><span>AI Cat Detection System <span class="footer-dot">·</span> Powered by Python &amp; YOLO</span><a href="#home">Back to top ↑</a></footer>
+  </div>
+  <script src="/app/script.js" defer></script>
+</body>
+</html>

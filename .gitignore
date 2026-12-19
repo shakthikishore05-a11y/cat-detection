@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data and generated model weights
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+uploads/*
+!uploads/.gitkeep
+results/*
+!results/.gitkeep
+models/*
+!models/.gitkeep
+datasets/oxford_iiit_pet/*
+!datasets/oxford_iiit_pet/.gitkeep
+
+# Local configuration
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
