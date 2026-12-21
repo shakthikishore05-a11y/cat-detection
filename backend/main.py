@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -157,12 +157,13 @@ def root_status() -> dict[str, Any]:
 
 
 @app.get("/health")
-def health_check() -> dict[str, Any]:
+def health_check(response: Response) -> dict[str, Any]:
     """Check application and AI model health status."""
     model_status = detector.get_status()
     overall = "healthy" if model_status["loaded"] else "degraded"
+    response.status_code = 200 if model_status["loaded"] else 503
     return {
-        "success": True,
+        "success": model_status["loaded"],
         "status": overall,
         "application": APP_TITLE,
         "version": APP_VERSION,

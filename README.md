@@ -14,7 +14,7 @@ Finding cats in images by hand is slow and subjective. This project provides a s
 
 ## Technologies
 
-- **Frontend:** HTML5, CSS3, JavaScript (responsive dashboard; no frontend build step)
+- **Frontend:** HTML5, CSS3, JavaScript (responsive static dashboard; small Node.js deployment build)
 - **API:** Python 3.10+, FastAPI, Uvicorn, Pydantic
 - **Vision:** Ultralytics YOLO26n, OpenCV, Pillow, NumPy
 - **History:** SQLite
@@ -32,7 +32,7 @@ Browser ── POST /history ──> SQLite metadata
 Browser ── GET /results/{filename} ──> annotated image
 ```
 
-The model is loaded lazily at application startup and downloaded by Ultralytics when weights are not present in `models/`. The Oxford-IIIT Pet download is optional and is not used to train YOLO. Its annotations are breed categories, not full-cat bounding boxes.
+The model is loaded once during FastAPI startup from the committed `models/yolo26n.pt` file and uses CUDA when available, otherwise CPU. Dataset downloads are optional and are not used by inference. Oxford-IIIT Pet annotations are breed categories, not full-cat bounding boxes.
 
 ## Project structure
 
@@ -58,7 +58,7 @@ cat_detection_system/
 └── README.md
 ```
 
-Runtime model weights, downloaded data, SQLite history, temporary uploads, and generated results are excluded from version control.
+The required `models/yolo26n.pt` inference weights are included in version control so Render can start with the actual model. Downloaded datasets, SQLite history, temporary uploads, generated results, and caches are excluded.
 
 ## Installation and launch (Windows PowerShell)
 
@@ -83,11 +83,33 @@ python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 
 ## Production deployment (Render)
 
-This project serves the HTML/CSS/JavaScript dashboard and API from one FastAPI service, so the browser uses same-origin relative API paths and needs no hardcoded production URL or separate Vercel deployment. The Render Blueprint is in `render.yaml`; it uses the project-root `requirements.txt`, runs `main:app` with `backend/` on the import path, binds to `0.0.0.0`, reads Render's `PORT`, and checks `/health`.
+The FastAPI backend is deployed separately from the plain HTML/CSS/JavaScript frontend. The Render Blueprint is in `render.yaml`; it runs from the repository root, installs `backend/requirements.txt`, runs `main:app` with `backend/` on the import path, binds to `0.0.0.0`, reads Render's `PORT`, and checks `/health`.
 
-The Blueprint provisions a Standard web service and a 1 GB persistent disk. Both are paid Render resources. The disk keeps SQLite history, model weights, and generated result images available across restarts/deploys; temporary upload staging stays under `/tmp`. Do not deploy this Blueprint until you have reviewed and approved Render's current charges. If you choose a free service without a persistent disk, SQLite history and result files may be lost when the service restarts or redeploys.
+The Blueprint provisions a Standard web service and a 1 GB persistent disk. Both are paid Render resources. The disk keeps SQLite history and generated result images available across restarts/deploys; model weights are shipped with the source, and temporary upload staging stays under `/tmp`. Do not deploy this Blueprint until you have reviewed and approved Render's current charges. If you choose a free service without a persistent disk, SQLite history and result files may be lost when the service restarts or redeploys.
 
-To deploy, push this folder to a GitHub repository you control, connect that repository in Render, and create a Blueprint instance from `render.yaml`. The first deploy downloads YOLO26n weights onto the persistent disk. After Render reports the service healthy, open the service's `/app/` page and `/docs`; confirm `/health` reports `model.loaded: true`. The dashboard is hosted on the same origin as the API, so no additional production CORS origin is required. The local CORS defaults are for development only.
+To deploy, connect the GitHub repository in Render and create a Blueprint instance from `render.yaml`. The committed YOLO26n weights are loaded from `models/yolo26n.pt`; they are not downloaded to an empty persistent disk. The disk keeps SQLite history and generated result images between deploys. Set the Blueprint's `ALLOWED_ORIGINS` environment variable to the exact Vercel production origin (and any custom domain), comma-separated if there is more than one. `/health` returns HTTP 503 until the real model has loaded and HTTP 200 only when it is ready.
+
+## Static frontend deployment (Vercel)
+
+The frontend is a static site in `frontend/`. `frontend/vercel.json` builds only that folder into `frontend/dist`; it does not include or expose `backend/main.py` as a Vercel Function. In Vercel, import the repository and set:
+
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Other`
+- **Build Command:** `node build.js`
+- **Output Directory:** `dist`
+- **Install Command:** leave blank/default (the build uses Node.js built-ins only)
+
+Set the Vercel environment variable `CAT_DETECTION_API_URL` to the Render backend's HTTPS origin, without a trailing slash. Add it for the Production environment (and Preview too, if preview deployments should use that backend), then redeploy. The build script writes this value to a generated `config.js`; it is not embedded in the source files. A Vercel build fails clearly if this variable is missing rather than deploying a site whose API requests cannot reach the separate backend.
+
+In Render, set `ALLOWED_ORIGINS` to the exact deployed Vercel origin so browser requests pass CORS checks. Use comma-separated exact origins for a custom domain and production Vercel domain. Do not use `*` for a credentialed or public deployment. The local FastAPI mount continues to use the source `frontend/config.js`, whose empty base URL keeps local requests same-origin.
+
+After making deployment changes, include the required model weights when staging and push the branch connected to Render and Vercel:
+
+```powershell
+git add .gitignore README.md render.yaml backend frontend models/yolo26n.pt
+git commit -m "Fix Render and Vercel deployment configuration"
+git push origin main
+```
 
 ### Optional Oxford-IIIT Pet dataset
 

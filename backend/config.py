@@ -8,19 +8,24 @@ import os
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_DIR.parent
 
-UPLOADS_DIR = Path(os.getenv("UPLOADS_DIR", str(PROJECT_ROOT / "uploads")))
-RESULTS_DIR = Path(os.getenv("RESULTS_DIR", str(PROJECT_ROOT / "results")))
-MODELS_DIR = Path(os.getenv("MODELS_DIR", str(PROJECT_ROOT / "models")))
-DATASETS_DIR = PROJECT_ROOT / "datasets" / "oxford_iiit_pet"
+def _project_path(value: str | Path) -> Path:
+    """Resolve relative configuration paths from the repository root."""
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+UPLOADS_DIR = _project_path(os.getenv("UPLOADS_DIR", str(PROJECT_ROOT / "uploads")))
+RESULTS_DIR = _project_path(os.getenv("RESULTS_DIR", str(PROJECT_ROOT / "results")))
+MODELS_DIR = _project_path(os.getenv("MODELS_DIR", str(PROJECT_ROOT / "models")))
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 # Ensure required runtime directories exist
-for _directory in (UPLOADS_DIR, RESULTS_DIR, MODELS_DIR, DATASETS_DIR):
+for _directory in (UPLOADS_DIR, RESULTS_DIR, MODELS_DIR):
     _directory.mkdir(parents=True, exist_ok=True)
 
 # AI Model settings
 MODEL_NAME = os.getenv("YOLO_MODEL_NAME", "yolo26n.pt")
-MODEL_PATH = Path(os.getenv("YOLO_MODEL_PATH", str(MODELS_DIR / MODEL_NAME)))
+MODEL_PATH = _project_path(os.getenv("YOLO_MODEL_PATH", str(MODELS_DIR / MODEL_NAME)))
 CAT_CLASS_ID = 15  # COCO class ID for "cat"
 CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.25"))
 MIN_CONFIDENCE_THRESHOLD = 0.05

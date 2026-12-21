@@ -11,6 +11,8 @@
   const previewImage = document.getElementById("preview-image");
   const formMessage = document.getElementById("form-message");
   const historyBody = document.getElementById("history-body");
+  const API_BASE_URL = String(globalThis.CATSCAN_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
+  const apiUrl = (path) => `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   let currentFile = null;
   let previewUrl = null;
   let displayedOriginalUrl = null;
@@ -23,7 +25,8 @@
     setMessage("");
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
-    if (!["jpg", "jpeg", "png"].includes(extension) || !["image/jpeg", "image/png"].includes(file.type)) {
+    if (!["jpg", "jpeg", "png"].includes(extension) ||
+        (file.type && !["image/jpeg", "image/png"].includes(file.type))) {
       setMessage("Please choose a valid JPG, JPEG, or PNG image.");
       return;
     }
@@ -107,7 +110,7 @@
       originalImage.alt = "Original image is not stored for history entries";
       originalImage.closest("figure").querySelector("figcaption").textContent = "ORIGINAL IMAGE · NOT RETAINED";
     }
-    processedImage.src = `/results/${encodeURIComponent(result.processed_image)}?t=${Date.now()}`;
+    processedImage.src = `${apiUrl(`/results/${encodeURIComponent(result.processed_image)}`)}?t=${Date.now()}`;
     setPill(result.cat_present);
     document.getElementById("comparison-title").textContent = imageName
       ? `Image comparison · ${imageName}`
@@ -125,7 +128,7 @@
     formData.append("confidence", (Number(thresholdInput.value) / 100).toString());
 
     try {
-      const response = await fetch("/detect", { method: "POST", body: formData });
+      const response = await fetch(apiUrl("/detect"), { method: "POST", body: formData });
       const result = await response.json();
       if (!response.ok || !result.success) {
         throw new Error(result.detail || result.error || "The image could not be analyzed. Please try again.");
@@ -133,7 +136,7 @@
       showResult(result, originalUrl, name);
       const scoreList = result.detections.map((detection) => detection.confidence);
       try {
-        const historyResponse = await fetch("/history", {
+        const historyResponse = await fetch(apiUrl("/history"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -176,7 +179,7 @@
         ? `<span class="history-status yes">● CAT DETECTED</span>`
         : `<span class="history-status no">● NO CAT</span>`;
       const thumb = entry.processed_image
-        ? `<img class="history-thumb" src="/results/${encodeURIComponent(entry.processed_image)}" alt="" loading="lazy">`
+        ? `<img class="history-thumb" src="${apiUrl(`/results/${encodeURIComponent(entry.processed_image)}`)}" alt="" loading="lazy">`
         : '<span class="history-thumb"></span>';
       return `<tr>
         <td><span class="history-name">${thumb}<span>${escapeHtml(entry.image_name)}</span></span></td>
@@ -196,7 +199,7 @@
     const errorElement = document.getElementById("history-error");
     errorElement.classList.add("hidden");
     try {
-      const response = await fetch("/history?limit=20");
+      const response = await fetch(apiUrl("/history?limit=20"));
       if (!response.ok) throw new Error("Unable to load detection history.");
       const data = await response.json();
       renderHistory(data.history || []);
@@ -208,7 +211,7 @@
 
   async function showHistoryResult(id) {
     try {
-      const response = await fetch(`/history/${encodeURIComponent(id)}`);
+      const response = await fetch(apiUrl(`/history/${encodeURIComponent(id)}`));
       if (!response.ok) throw new Error("This history entry is no longer available.");
       const { entry } = await response.json();
       if (!entry.processed_image) throw new Error("The processed image is no longer available.");
